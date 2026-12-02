@@ -6,7 +6,7 @@ tensorflow==2.22.0
 keras==3.15.1
 gensim==4.4.0
 pandas==3.1.2
-snowballstemmer==3.1.1
+snowballstemmer==3.2.1
 transformers==5.25.0
 torch==2.15.0
 numba==0.68.1
