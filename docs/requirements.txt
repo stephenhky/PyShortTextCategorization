@@ -1,7 +1,7 @@
 numpy==2.5.5
 scipy==1.18.1
 joblib==1.6.0
-scikit-learn==1.9.1
+scikit-learn==1.10.0
 tensorflow==2.22.0
 keras==3.16.0
 gensim==4.4.0
