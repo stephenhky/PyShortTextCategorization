@@ -7,7 +7,7 @@ keras==3.16.0
 gensim==4.4.0
 pandas==3.1.2
 snowballstemmer==3.2.1
-transformers==5.27.0
+transformers==5.27.1
 torch==2.15.0
 numba==0.68.1
 deprecation==2.1.0
