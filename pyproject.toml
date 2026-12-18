@@ -22,7 +22,6 @@ classifiers = [
       "Programming Language :: Python :: 3.12",
       "Programming Language :: Python :: 3.13",
       "Natural Language :: English",
-      "License :: OSI Approved :: MIT License",
       "Intended Audience :: Developers",
       "Intended Audience :: Education",
       "Intended Audience :: Information Technology",
@@ -43,7 +42,8 @@ dependencies = [
     "sparse>=0.10.0",
     "orjson>=3.0.0",
     "loguru>=0.6.0",
-    "click>=8.0.0"
+    "click>=8.0.0",
+    "requests>=2.31.0"
 ]
 
 [project.urls]
