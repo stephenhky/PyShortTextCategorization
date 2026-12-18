@@ -7,9 +7,6 @@ from collections import Counter
 import numpy as np
 import numpy.typing as npt
 import sparse
-from keras import Input
-from keras import Model
-from keras.layers import Dense
 import orjson
 
 from .LatentTopicModeling import LatentTopicModeler
@@ -39,6 +36,11 @@ def get_autoencoder_models(
     Returns:
         AutoEncoderPackage containing autoencoder, encoder, and decoder models.
     """
+    keras = kerasio.require_keras()
+    Input = keras.Input
+    Model = keras.Model
+    Dense = keras.layers.Dense
+
     # define all the layers of the autoencoder
     input_vec = Input(shape=(vector_size,))
     encoded = Dense(nb_latent_vector_size, activation='relu')(input_vec)

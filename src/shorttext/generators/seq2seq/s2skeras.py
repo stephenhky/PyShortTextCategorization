@@ -5,8 +5,6 @@ from os import PathLike
 import numpy as np
 import numpy.typing as npt
 import orjson
-from keras.models import Model
-from keras.layers import Input, LSTM, Dense
 
 from ...utils import kerasmodel_io as kerasio
 from ...utils.compactmodel_io import CompactIOMachine
@@ -57,6 +55,12 @@ class Seq2SeqWithKeras(CompactIOMachine):
 
     def prepare_model(self) -> None:
         """Prepare the Keras model."""
+        keras = kerasio.require_keras()
+        Model = keras.models.Model
+        Input = keras.layers.Input
+        LSTM = keras.layers.LSTM
+        Dense = keras.layers.Dense
+
         # Define an input sequence and process it.
         encoder_inputs = Input(shape=(None, self.vecsize))
         encoder = LSTM(self.latent_dim, return_state=True)

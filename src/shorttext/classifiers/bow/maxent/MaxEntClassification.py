@@ -1,11 +1,13 @@
 
-from typing import Literal, Optional, Self
+from __future__ import annotations
+
+from typing import Literal, Optional, Self, TYPE_CHECKING
 
 import sparse
 import orjson
-from keras import Input, Model, Sequential
-from keras.layers import Dense
-from keras.regularizers import l2
+
+if TYPE_CHECKING:
+    from keras import Model
 
 from ....utils import kerasmodel_io as kerasio
 from ....utils import tokenize
@@ -34,12 +36,13 @@ def logistic_framework(
     Returns:
         Keras Sequential model for maximum entropy classification.
     """
-    kmodel = Sequential()
-    kmodel.add(Input(shape=(nb_features,)))
-    kmodel.add(Dense(units=nb_outputs,
-                     activation='softmax',
-                     kernel_regularizer=l2(l2reg),
-                     bias_regularizer=l2(bias_l2reg))
+    keras = kerasio.require_keras()
+    kmodel = keras.Sequential()
+    kmodel.add(keras.Input(shape=(nb_features,)))
+    kmodel.add(keras.layers.Dense(units=nb_outputs,
+                                  activation='softmax',
+                                  kernel_regularizer=keras.regularizers.l2(l2reg),
+                                  bias_regularizer=keras.regularizers.l2(bias_l2reg))
                )
     kmodel.compile(loss='categorical_crossentropy', optimizer=optimizer)
     return kmodel

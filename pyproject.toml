@@ -84,7 +84,7 @@ shorttext_categorize = "shorttext.cli.categorization:shorttext_categorize"
 find_sentences_similarity = "shorttext.cli.wordembedsim:find_sentences_similarity"
 
 [project.optional-dependencies]
-test = ["pytest"]
+test = ["pytest", "jax"]
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]

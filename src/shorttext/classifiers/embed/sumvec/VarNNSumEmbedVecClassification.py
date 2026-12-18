@@ -1,10 +1,14 @@
 
-from typing import Optional, Annotated, Self
+from __future__ import annotations
+
+from typing import Optional, Annotated, Self, TYPE_CHECKING
 
 import numpy as np
 import numpy.typing as npt
 from gensim.models.keyedvectors import KeyedVectors
-from keras.models import Model
+
+if TYPE_CHECKING:
+    from keras.models import Model
 
 from ....utils import kerasmodel_io as kerasio
 from ....utils.classification_exceptions import ModelNotTrainedException

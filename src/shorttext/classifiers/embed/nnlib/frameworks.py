@@ -1,11 +1,14 @@
 
-from typing import Optional, Literal
+from __future__ import annotations
+
+from typing import Optional, Literal, TYPE_CHECKING
 
 from gensim.models.keyedvectors import KeyedVectors
-from keras import Input
-from keras.layers import Conv1D, MaxPooling1D, Flatten, Dense, Dropout, LSTM, Activation
-from keras.models import Sequential, Model
-from keras.regularizers import l2
+
+from ....utils import kerasmodel_io as kerasio
+
+if TYPE_CHECKING:
+    from keras.models import Model
 
 
 # Codes were changed because of Keras.
@@ -51,6 +54,17 @@ def CNNWordEmbed(
         EMNLP 2014 (arXiv:1408.5882).
         https://arxiv.org/abs/1408.5882
     """
+    keras = kerasio.require_keras()
+    Input = keras.Input
+    Sequential = keras.models.Sequential
+    Conv1D = keras.layers.Conv1D
+    Dropout = keras.layers.Dropout
+    MaxPooling1D = keras.layers.MaxPooling1D
+    Flatten = keras.layers.Flatten
+    Dense = keras.layers.Dense
+    Activation = keras.layers.Activation
+    l2 = keras.regularizers.l2
+
     if wvmodel is not None:
         vecsize = wvmodel.vector_size
 
@@ -108,6 +122,17 @@ def DoubleCNNWordEmbed(
     Returns:
         Keras Sequential model.
     """
+    keras = kerasio.require_keras()
+    Input = keras.Input
+    Sequential = keras.models.Sequential
+    Conv1D = keras.layers.Conv1D
+    Dropout = keras.layers.Dropout
+    MaxPooling1D = keras.layers.MaxPooling1D
+    Flatten = keras.layers.Flatten
+    Dense = keras.layers.Dense
+    Activation = keras.layers.Activation
+    l2 = keras.regularizers.l2
+
     if wvmodel is not None:
         vecsize = wvmodel.vector_size
 
@@ -174,6 +199,17 @@ def CLSTMWordEmbed(
         arXiv:1511.08630 (2015).
         https://arxiv.org/abs/1511.08630
     """
+    keras = kerasio.require_keras()
+    Input = keras.Input
+    Sequential = keras.models.Sequential
+    Conv1D = keras.layers.Conv1D
+    Dropout = keras.layers.Dropout
+    MaxPooling1D = keras.layers.MaxPooling1D
+    Flatten = keras.layers.Flatten
+    Dense = keras.layers.Dense
+    Activation = keras.layers.Activation
+    l2 = keras.regularizers.l2
+
     if wvmodel is not None:
         vecsize = wvmodel.vector_size
 
@@ -186,6 +222,7 @@ def CLSTMWordEmbed(
     if cnn_dropout > 0.0:
         model.add(Dropout(cnn_dropout))
     model.add(MaxPooling1D(pool_size=maxlen - n_gram + 1))
+    LSTM = keras.layers.LSTM
     model.add(LSTM(nb_rnnoutdim))
     if rnn_dropout > 0.0:
         model.add(Dropout(rnn_dropout))

@@ -23,7 +23,11 @@ from shorttext.generators.seq2seq.s2skeras import (
 from shorttext.smartload import smartload_compact_model
 
 
-pytestmark = [pytest.mark.slow, pytest.mark.integration]
+pytestmark = [
+    pytest.mark.slow,
+    pytest.mark.integration,
+    pytest.mark.usefixtures("require_keras_backend"),
+]
 
 
 def test_sequential_frameworks_no_input_shape_warning():

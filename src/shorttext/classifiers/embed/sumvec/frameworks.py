@@ -1,12 +1,13 @@
 
-from typing import Optional, Literal
+from __future__ import annotations
 
-from keras import Input
-from keras.layers import Dense, Activation
-from keras.models import Sequential, Model
-from keras.regularizers import l2
+from typing import Optional, Literal, TYPE_CHECKING
 
+from ....utils import kerasmodel_io as kerasio
 from ....utils.classification_exceptions import UnequalArrayLengthsException
+
+if TYPE_CHECKING:
+    from keras.models import Model
 
 
 def DenseWordEmbed(
@@ -43,6 +44,13 @@ def DenseWordEmbed(
     if len(dense_nb_nodes)!=len(dense_actfcn):
         raise UnequalArrayLengthsException(dense_nb_nodes, dense_actfcn)
     nb_layers = len(dense_nb_nodes)
+
+    keras = kerasio.require_keras()
+    Input = keras.Input
+    Sequential = keras.models.Sequential
+    Dense = keras.layers.Dense
+    Activation = keras.layers.Activation
+    l2 = keras.regularizers.l2
 
     model = Sequential()
     model.add(Input(shape=(vecsize,)))
