@@ -1,7 +1,11 @@
 
-from dataclasses import dataclass
+from __future__ import annotations
 
-from tensorflow.keras import Model
+from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from keras import Model
 
 
 @dataclass

@@ -5,17 +5,18 @@ from os import PathLike
 import numpy as np
 import numpy.typing as npt
 import orjson
-from tensorflow.keras.models import load_model
-from tensorflow.keras.models import Model
-from tensorflow.keras.layers import Input, LSTM, Dense
-from deprecation import deprecated
 
+from ...utils import kerasmodel_io as kerasio
 from ...utils.compactmodel_io import CompactIOMachine
 from ...utils.classification_exceptions import ModelNotTrainedException
 
 # Reference: https://blog.keras.io/a-ten-minute-introduction-to-sequence-to-sequence-learning-in-keras.html
 
-kerasseq2seq_suffices = ['.weights.h5', '.json', '_s2s_hyperparam.json', '_encoder.weights.h5', '_encoder.json', '_decoder.h5', '_decoder.weights.json']
+kerasseq2seq_suffices = [
+    '.weights.h5', '.json', '_s2s_hyperparam.json',
+    '_encoder.weights.h5', '_encoder.json',
+    '_decoder.weights.h5', '_decoder.json'
+]
 
 
 class Seq2SeqWithKeras(CompactIOMachine):
@@ -54,6 +55,12 @@ class Seq2SeqWithKeras(CompactIOMachine):
 
     def prepare_model(self) -> None:
         """Prepare the Keras model."""
+        keras = kerasio.require_keras()
+        Model = keras.models.Model
+        Input = keras.layers.Input
+        LSTM = keras.layers.LSTM
+        Dense = keras.layers.Dense
+
         # Define an input sequence and process it.
         encoder_inputs = Input(shape=(None, self.vecsize))
         encoder = LSTM(self.latent_dim, return_state=True)
@@ -102,7 +109,7 @@ class Seq2SeqWithKeras(CompactIOMachine):
 
         Args:
             optimizer: Optimizer for gradient descent. Options: sgd, rmsprop, adagrad, adadelta, adam, adamax, nadam. Default: rmsprop.
-            loss: Loss function from tensorflow.keras. Default: 'categorical_crossentropy'.
+            loss: Loss function from keras. Default: 'categorical_crossentropy'.
         """
         self.model.compile(optimizer=optimizer, loss=loss)
         self.compiled = True
@@ -130,13 +137,13 @@ class Seq2SeqWithKeras(CompactIOMachine):
         self.trained = True
 
     def savemodel(self, prefix: str, final: bool=False) -> None:
-        """Save the trained model to files.
+        """Save the trained model architecture (.json) and weights (.weights.h5) to files.
 
         For compact save, use save_compact_model instead.
 
         Args:
             prefix: Prefix of the file path.
-            final: Whether the model is final (cannot be further trained). Default: False.
+            final: Retained for backward compatibility; architecture (.json) and weights (.weights.h5) are always saved. Default: False.
 
         Raises:
             ModelNotTrainedException: If no trained model exists.
@@ -149,22 +156,10 @@ class Seq2SeqWithKeras(CompactIOMachine):
             orjson.dumps({'vecsize': self.vecsize, 'latent_dim': self.latent_dim})
         )
 
-        # save whole model
-        if final:
-            self.model.save_weights(prefix+'.weights.h5')
-        else:
-            self.model.save(prefix+'.weights.h5')
-        open(prefix+'.json', 'w').write(self.model.to_json())
-
-        # save encoder and decoder
-        if final:
-            self.encoder_model.save_weights(prefix+'_encoder.weights.h5')
-            self.decoder_model.save_weights(prefix + '_decoder.weights.h5')
-        else:
-            self.encoder_model.save(prefix + '_encoder.weights.h5')
-            self.decoder_model.save(prefix+'_decoder.weights.h5')
-        open(prefix+'_encoder.json', 'w').write(self.encoder_model.to_json())
-        open(prefix+'_decoder.json', 'w').write(self.decoder_model.to_json())
+        # save whole model, encoder, and decoder (architecture .json + weights .weights.h5)
+        kerasio.save_model(prefix, self.model)
+        kerasio.save_model(prefix + '_encoder', self.encoder_model)
+        kerasio.save_model(prefix + '_decoder', self.decoder_model)
 
     def loadmodel(self, prefix: str) -> None:
         """Load a trained model from files.
@@ -176,9 +171,10 @@ class Seq2SeqWithKeras(CompactIOMachine):
         """
         hyperparameters = orjson.loads(open(prefix+'_s2s_hyperparam.json', 'rb').read())
         self.vecsize, self.latent_dim = hyperparameters['vecsize'], hyperparameters['latent_dim']
-        self.model = load_model(prefix+'.weights.h5')
-        self.encoder_model = load_model(prefix+'_encoder.weights.h5')
-        self.decoder_model = load_model(prefix+'_decoder.weights.h5')
+        self.model = kerasio.load_model(prefix)
+        self.encoder_model = kerasio.load_model(prefix + '_encoder')
+        self.decoder_model = kerasio.load_model(prefix + '_decoder')
+        self.compiled = False
         self.trained = True
 
     @classmethod
@@ -201,27 +197,4 @@ class Seq2SeqWithKeras(CompactIOMachine):
             generator.load_compact_model(path)
         else:
             generator.loadmodel(path)
-        generator.compiled = True
         return generator
-
-
-@deprecated(deprecated_in="4.0.1", removed_in="5.0.0")
-def load_seq2seq_model(path: str | PathLike, compact: bool=True) -> Seq2SeqWithKeras:
-    """Load a trained Seq2SeqWithKeras model from file.
-
-    Args:
-        path: Path of the model file.
-        compact: Whether to load a compact model. Default: True.
-
-    Returns:
-        Seq2SeqWithKeras instance for sequence-to-sequence inference.
-    """
-    return Seq2SeqWithKeras.from_pretrained(path, compact=compact)
-
-
-@deprecated(deprecated_in="4.0.0", removed_in="4.1.0")
-def loadSeq2SeqWithKeras(path: str | PathLike, compact: bool=True) -> Seq2SeqWithKeras:
-    """
-    Deprecated. Call load_seq2seq_model instead.
-    """
-    return Seq2SeqWithKeras.from_pretrained(path, compact=compact)

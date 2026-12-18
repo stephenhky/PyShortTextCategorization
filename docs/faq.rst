@@ -3,7 +3,7 @@ Frequently Asked Questions (FAQ)
 
 **Q1. Can we use backends other than TensorFlow?**
 
-Ans: No.
+Ans: Yes. `shorttext` uses `keras` (>= 3.0.0), which supports multiple backends including PyTorch (``torch``), JAX (``jax``), and TensorFlow (``tensorflow``). Install your preferred backend and configure it via the ``KERAS_BACKEND`` environment variable or ``~/.keras/keras.json``. See :doc:`install` and `Configuring your Keras backend <https://keras.io/getting_started/#configuring-your-backend>`_ for details.
 
 
 **Q2. Can we use word-embedding algorithms other than Word2Vec?**

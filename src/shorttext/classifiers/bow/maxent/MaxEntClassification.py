@@ -1,12 +1,13 @@
 
-from typing import Literal, Optional, Self
+from __future__ import annotations
+
+from typing import Literal, Optional, Self, TYPE_CHECKING
 
 import sparse
 import orjson
-from tensorflow.keras import Model, Sequential
-from tensorflow.keras.layers import Dense
-from tensorflow.keras.regularizers import l2
-from deprecation import deprecated
+
+if TYPE_CHECKING:
+    from keras import Model
 
 from ....utils import kerasmodel_io as kerasio
 from ....utils import tokenize
@@ -35,12 +36,13 @@ def logistic_framework(
     Returns:
         Keras Sequential model for maximum entropy classification.
     """
-    kmodel = Sequential()
-    kmodel.add(Dense(units=nb_outputs,
-                     activation='softmax',
-                     input_shape=(nb_features,),
-                     kernel_regularizer=l2(l2reg),
-                     bias_regularizer=l2(bias_l2reg))
+    keras = kerasio.require_keras()
+    kmodel = keras.Sequential()
+    kmodel.add(keras.Input(shape=(nb_features,)))
+    kmodel.add(keras.layers.Dense(units=nb_outputs,
+                                  activation='softmax',
+                                  kernel_regularizer=keras.regularizers.l2(l2reg),
+                                  bias_regularizer=keras.regularizers.l2(bias_l2reg))
                )
     kmodel.compile(loss='categorical_crossentropy', optimizer=optimizer)
     return kmodel
@@ -106,7 +108,8 @@ class MaxEntClassifier(AbstractScorer, CompactIOMachine):
             nb_epochs: int = 500,
             l2reg: float = 0.01,
             bias_l2reg: float = 0.01,
-            optimizer: Literal["sgd", "rmsprop", "adagrad", "adadelta", "adam", "adamax", "nadam"] = "adam"
+            optimizer: Literal["sgd", "rmsprop", "adagrad", "adadelta", "adam", "adamax", "nadam"] = "adam",
+            **fit_kwargs
     ) -> None:
         """Train the classifier.
 
@@ -116,6 +119,7 @@ class MaxEntClassifier(AbstractScorer, CompactIOMachine):
             l2reg: L2 regularization coefficient. Default: 0.01.
             bias_l2reg: L2 regularization for bias. Default: 0.01.
             optimizer: Optimizer. Default: adam.
+            **fit_kwargs: Additional keyword arguments passed to Keras fit.
         """
         self.classlabels = sorted(classdict.keys())
         self.labels2idx = {label: idx for idx, label in enumerate(self.classlabels)}
@@ -135,7 +139,8 @@ class MaxEntClassifier(AbstractScorer, CompactIOMachine):
             bias_l2reg=bias_l2reg,
             optimizer=optimizer
         )
-        kmodel.fit(dtm_npdict_matrix.to_numpy(), y.todense(), epochs=nb_epochs)
+        fit_kwargs.setdefault('verbose', 0)
+        kmodel.fit(dtm_npdict_matrix.to_numpy(), y.todense(), epochs=nb_epochs, **fit_kwargs)
 
         self.model = kmodel
         self.trained = True
@@ -213,11 +218,3 @@ class MaxEntClassifier(AbstractScorer, CompactIOMachine):
         else:
             classifier.loadmodel(name)
         return classifier
-
-
-@deprecated(deprecated_in="4.0.1", removed_in="5.0.0")
-def load_maxent_classifier(name: str, compact: bool=True) -> MaxEntClassifier:
-    """
-    Deprecated. Use `MaxEntClassifier.from_pretrained`.
-    """
-    return MaxEntClassifier.from_pretrained(name, compact=compact)

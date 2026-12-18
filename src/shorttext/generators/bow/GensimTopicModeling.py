@@ -7,7 +7,6 @@ from gensim.corpora import Dictionary
 from gensim.models import TfidfModel, LdaModel, LsiModel, RpModel
 from gensim.similarities import MatrixSimilarity
 import orjson
-from deprecation import deprecated
 
 from ...utils.classification_exceptions import ModelNotTrainedException
 from ...utils.compactmodel_io import CompactIOMachine, get_model_classifier_name
@@ -155,7 +154,15 @@ class GensimTopicModeler(LatentTopicModeler):
         if not self.trained:
             raise ModelNotTrainedException()
         bow = self.retrieve_bow(shorttext)
-        return self.topicmodel[self.tfidf[bow] if self.toweigh else bow]
+        corpus_input = self.tfidf[bow] if self.toweigh else bow
+        random_state = getattr(self.topicmodel, 'random_state', None)
+        if random_state is not None and hasattr(random_state, 'get_state'):
+            state = random_state.get_state()
+            try:
+                return self.topicmodel[corpus_input]
+            finally:
+                random_state.set_state(state)
+        return self.topicmodel[corpus_input]
 
     def retrieve_topicvec(self, shorttext: str) -> npt.NDArray[np.float64]:
         """Get topic vector for short text.
@@ -392,18 +399,3 @@ class RPModeler(GensimTopicModeler, CompactIOMachine):
 
     def get_info(self) -> dict[str, Any]:
         return CompactIOMachine.get_info(self)
-
-
-@deprecated(deprecated_in="4.0.1", removed_in="5.0.0")
-def load_gensimtopicmodel(
-        name: str,
-        preprocessor: Optional[callable] = None,
-        tokenizer: Optional[callable] = None,
-        compact: bool = True
-) -> GensimTopicModeler:
-    """
-    Deprecated. Use `~GensimTopicModeler.from_pretrained`.
-    """
-    return GensimTopicModeler.from_pretrained(
-        name, preprocessor=preprocessor, tokenizer=tokenizer, compact=compact
-    )

@@ -1,11 +1,14 @@
 
-from typing import Optional, Annotated, Self
+from __future__ import annotations
+
+from typing import Optional, Annotated, Self, TYPE_CHECKING
 
 import numpy as np
 import numpy.typing as npt
 from gensim.models.keyedvectors import KeyedVectors
-from tensorflow.keras.models import Model
-from deprecation import deprecated
+
+if TYPE_CHECKING:
+    from keras.models import Model
 
 from ....utils import kerasmodel_io as kerasio
 from ....utils.classification_exceptions import ModelNotTrainedException
@@ -99,7 +102,8 @@ class VarNNSumEmbeddedVecClassifier(AbstractScorer, CompactIOMachine):
             self,
             classdict: dict[str, list[str]],
             kerasmodel: Model,
-            nb_epoch: int = 10
+            nb_epoch: int = 10,
+            **fit_kwargs
     ) -> None:
         """Train the classifier.
 
@@ -107,12 +111,14 @@ class VarNNSumEmbeddedVecClassifier(AbstractScorer, CompactIOMachine):
             classdict: Training data.
             kerasmodel: Keras Sequential model.
             nb_epoch: Number of training epochs. Default: 10.
+            **fit_kwargs: Additional keyword arguments passed to Keras fit.
 
         Raises:
             ModelNotTrainedException: If not trained or loaded.
         """
         self.classlabels, train_embedvec, indices = self.convert_traindata_embedvecs(classdict)
-        kerasmodel.fit(train_embedvec, indices, epochs=nb_epoch)
+        fit_kwargs.setdefault('verbose', 0)
+        kerasmodel.fit(train_embedvec, indices, epochs=nb_epoch, **fit_kwargs)
         self.model = kerasmodel
         self.trained = True
 
@@ -222,18 +228,3 @@ class VarNNSumEmbeddedVecClassifier(AbstractScorer, CompactIOMachine):
         else:
             classifier.loadmodel(name)
         return classifier
-
-
-@deprecated(deprecated_in="4.0.1", removed_in="5.0.0")
-def load_varnnsumvec_classifier(
-        wvmodel: KeyedVectors,
-        name: str,
-        compact: bool = True,
-        vecsize: Optional[int] = None
-) -> VarNNSumEmbeddedVecClassifier:
-    """
-    Deprecated. Use `~VarNNSumEmbeddedVecClassifier.from_pretrained`.
-    """
-    return VarNNSumEmbeddedVecClassifier.from_pretrained(
-        wvmodel, name, compact=compact, vecsize=vecsize
-    )
