@@ -8,7 +8,6 @@ import numpy.typing as npt
 from scipy.sparse import csc_matrix
 from gensim.corpora import Dictionary
 from sklearn.preprocessing import OneHotEncoder
-from deprecation import deprecated
 
 from ...utils.misc import textfile_generator
 
@@ -135,28 +134,3 @@ class SentenceToCharVecEncoder:
             )
         )
         return SentenceToCharVecEncoder(dictionary)
-
-
-def initialize_SentenceToCharVecEncoder(
-        textfile: str | PathLike,
-        encoding: Optional[bool] = None
-) -> SentenceToCharVecEncoder:
-    """
-    Deprecated. Use `~SentenceToCharVecEncoder.from_pretrained`.
-    """
-    return SentenceToCharVecEncoder.from_pretrained(
-        textfile, encoding=encoding
-    )
-
-
-@deprecated(deprecated_in="4.0.0", removed_in="4.1.0")
-def initSentenceToCharVecEncoder(
-        textfile: str | PathLike,
-        encoding: Optional[bool] = None
-) -> SentenceToCharVecEncoder:
-    """
-    Deprecated. Use initialize_SentenceToCharVecEncoder instead.
-    """
-    return SentenceToCharVecEncoder.from_pretrained(
-        textfile, encoding=encoding
-    )

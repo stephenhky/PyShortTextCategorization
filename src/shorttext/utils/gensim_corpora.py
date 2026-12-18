@@ -3,7 +3,6 @@ from collections import Counter
 from typing import Optional
 
 import gensim
-from deprecation import deprecated
 
 from .textpreprocessing import tokenize
 
@@ -29,44 +28,6 @@ def generate_gensim_corpora(
     dictionary = gensim.corpora.Dictionary(doc)
     corpus = [dictionary.doc2bow(doctokens) for doctokens in doc]
     return dictionary, corpus, classlabels
-
-
-@deprecated(deprecated_in="4.0.0", removed_in="5.0.0")
-def save_corpus(
-        dictionary: gensim.corpora.Dictionary,
-        corpus: list[list[tuple[int, int]]],
-        prefix: str
-) -> None:
-    """Save gensim corpus and dictionary to files.
-
-    Args:
-        dictionary: Dictionary to save.
-        corpus: Corpus to save.
-        prefix: Prefix for output files.
-
-    Note:
-        Deprecated since 5.0.0, will be removed in 6.0.0.
-    """
-    dictionary.save(prefix+'_dictionary.dict')
-    gensim.corpora.MmCorpus.serialize(prefix+'_corpus.mm', corpus)
-
-
-@deprecated(deprecated_in="4.0.0", removed_in="5.0.0")
-def load_corpus(prefix: str) -> tuple[gensim.corpora.MmCorpus, gensim.corpora.Dictionary]:
-    """Load gensim corpus and dictionary from files.
-
-    Args:
-        prefix: Prefix of files to load.
-
-    Returns:
-        Tuple of (corpus, dictionary).
-
-    Note:
-        Deprecated since 5.0.0, will be removed in 6.0.0.
-    """
-    corpus = gensim.corpora.MmCorpus(prefix+'_corpus.mm')
-    dictionary = gensim.corpora.Dictionary.load(prefix+'_dictionary.dict')
-    return corpus, dictionary
 
 
 def update_corpus_labels(

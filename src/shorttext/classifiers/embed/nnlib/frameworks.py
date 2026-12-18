@@ -1,10 +1,14 @@
 
-from typing import Optional, Literal
+from __future__ import annotations
+
+from typing import Optional, Literal, TYPE_CHECKING
 
 from gensim.models.keyedvectors import KeyedVectors
-from tensorflow.keras.layers import Conv1D, MaxPooling1D, Flatten, Dense, Dropout, LSTM, Activation
-from tensorflow.keras.models import Sequential, Model
-from tensorflow.keras.regularizers import l2
+
+from ....utils import kerasmodel_io as kerasio
+
+if TYPE_CHECKING:
+    from keras.models import Model
 
 
 # Codes were changed because of Keras.
@@ -50,15 +54,26 @@ def CNNWordEmbed(
         EMNLP 2014 (arXiv:1408.5882).
         https://arxiv.org/abs/1408.5882
     """
+    keras = kerasio.require_keras()
+    Input = keras.Input
+    Sequential = keras.models.Sequential
+    Conv1D = keras.layers.Conv1D
+    Dropout = keras.layers.Dropout
+    MaxPooling1D = keras.layers.MaxPooling1D
+    Flatten = keras.layers.Flatten
+    Dense = keras.layers.Dense
+    Activation = keras.layers.Activation
+    l2 = keras.regularizers.l2
+
     if wvmodel is not None:
         vecsize = wvmodel.vector_size
 
     model = Sequential()
+    model.add(Input(shape=(maxlen, vecsize)))
     model.add(Conv1D(filters=nb_filters,
                      kernel_size=n_gram,
                      padding='valid',
-                     activation='relu',
-                     input_shape=(maxlen, vecsize)))
+                     activation='relu'))
     if cnn_dropout > 0.0:
         model.add(Dropout(cnn_dropout))
     model.add(MaxPooling1D(pool_size=maxlen - n_gram + 1))
@@ -107,15 +122,26 @@ def DoubleCNNWordEmbed(
     Returns:
         Keras Sequential model.
     """
+    keras = kerasio.require_keras()
+    Input = keras.Input
+    Sequential = keras.models.Sequential
+    Conv1D = keras.layers.Conv1D
+    Dropout = keras.layers.Dropout
+    MaxPooling1D = keras.layers.MaxPooling1D
+    Flatten = keras.layers.Flatten
+    Dense = keras.layers.Dense
+    Activation = keras.layers.Activation
+    l2 = keras.regularizers.l2
+
     if wvmodel is not None:
         vecsize = wvmodel.vector_size
 
     model = Sequential()
+    model.add(Input(shape=(maxlen, vecsize)))
     model.add(Conv1D(filters=nb_filters_1,
                      kernel_size=n_gram,
                      padding='valid',
-                     activation='relu',
-                     input_shape=(maxlen, vecsize)))
+                     activation='relu'))
     if cnn_dropout_1 > 0.0:
         model.add(Dropout(cnn_dropout_1))
     model.add(Conv1D(filters=nb_filters_2,
@@ -173,18 +199,30 @@ def CLSTMWordEmbed(
         arXiv:1511.08630 (2015).
         https://arxiv.org/abs/1511.08630
     """
+    keras = kerasio.require_keras()
+    Input = keras.Input
+    Sequential = keras.models.Sequential
+    Conv1D = keras.layers.Conv1D
+    Dropout = keras.layers.Dropout
+    MaxPooling1D = keras.layers.MaxPooling1D
+    Flatten = keras.layers.Flatten
+    Dense = keras.layers.Dense
+    Activation = keras.layers.Activation
+    l2 = keras.regularizers.l2
+
     if wvmodel is not None:
         vecsize = wvmodel.vector_size
 
     model = Sequential()
+    model.add(Input(shape=(maxlen, vecsize)))
     model.add(Conv1D(filters=nb_filters,
                      kernel_size=n_gram,
                      padding='valid',
-                     activation='relu',
-                     input_shape=(maxlen, vecsize)))
+                     activation='relu'))
     if cnn_dropout > 0.0:
         model.add(Dropout(cnn_dropout))
     model.add(MaxPooling1D(pool_size=maxlen - n_gram + 1))
+    LSTM = keras.layers.LSTM
     model.add(LSTM(nb_rnnoutdim))
     if rnn_dropout > 0.0:
         model.add(Dropout(rnn_dropout))

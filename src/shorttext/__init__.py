@@ -1,4 +1,8 @@
 
+from .utils.kerasmodel_io import configure_keras_backend
+
+configure_keras_backend()
+
 from . import metrics
 from . import classifiers
 from . import data

@@ -64,7 +64,7 @@ def test_ldatopicmodel(nih_trainclass_dict, tmp_path):
     _assert_score_dict(score_dict, nih_trainclass_dict.keys())
 
 
-def test_autoencoder(subject_trainclass_dict):
+def test_autoencoder(subject_trainclass_dict, require_keras_backend):
     autoencoder = shorttext.generators.AutoencodingTopicModeler()
     autoencoder.train(subject_trainclass_dict, 8, epochs=5, verbose=0, shuffle=False)
 

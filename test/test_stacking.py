@@ -28,7 +28,7 @@ def nih_two_class_dict():
     return {'NCCAM': nihdict['NCCAM'], 'NCATS': nihdict['NCATS']}
 
 
-def test_stacking_roundtrip(nih_two_class_dict, tmp_path):
+def test_stacking_roundtrip(nih_two_class_dict, tmp_path, require_keras_backend):
     # maxent
     maxent_classifier = MaxEntClassifier()
     maxent_classifier.train(nih_two_class_dict, nb_epochs=5)

@@ -89,9 +89,6 @@ To load it, enter:
 
 >>> classifier2 = shorttext.classifiers.VarNNEmbeddedVecClassifier.from_pretrained(wvmodel, '/path/to/nnlibvec_convnet_subdata.bin')
 
-.. automodule:: shorttext.classifiers.embed.nnlib.VarNNEmbedVecClassification
-   :members: load_varnnlibvec_classifier
-
 
 Provided Neural Networks
 ------------------------

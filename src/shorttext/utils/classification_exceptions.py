@@ -2,7 +2,6 @@
 from os import PathLike
 from pathlib import Path
 
-from deprecation import deprecated
 import numpy as np
 
 
@@ -28,13 +27,6 @@ class UnequalArrayLengthsException(Exception):
     """Exception raised when two arrays have unequal lengths."""
     def __init__(self, arr1: np.ndarray | list, arr2: np.ndarray | list):
         self.message = f"Unequal lengths: {len(arr1)} and {len(arr2)}"
-
-
-@deprecated(deprecated_in="4.0.0", removed_in="5.0.0")
-class NotImplementedException(Exception):
-    """Exception raised when a method is not implemented."""
-    def __init__(self):
-        self.message = 'Method not implemented.'
 
 
 class IncorrectClassificationModelFileException(Exception):

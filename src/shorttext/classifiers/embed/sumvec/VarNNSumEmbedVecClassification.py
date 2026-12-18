@@ -1,11 +1,14 @@
 
-from typing import Optional, Annotated, Self
+from __future__ import annotations
+
+from typing import Optional, Annotated, Self, TYPE_CHECKING
 
 import numpy as np
 import numpy.typing as npt
 from gensim.models.keyedvectors import KeyedVectors
-from tensorflow.keras.models import Model
-from deprecation import deprecated
+
+if TYPE_CHECKING:
+    from keras.models import Model
 
 from ....utils import kerasmodel_io as kerasio
 from ....utils.classification_exceptions import ModelNotTrainedException
@@ -225,18 +228,3 @@ class VarNNSumEmbeddedVecClassifier(AbstractScorer, CompactIOMachine):
         else:
             classifier.loadmodel(name)
         return classifier
-
-
-@deprecated(deprecated_in="4.0.1", removed_in="5.0.0")
-def load_varnnsumvec_classifier(
-        wvmodel: KeyedVectors,
-        name: str,
-        compact: bool = True,
-        vecsize: Optional[int] = None
-) -> VarNNSumEmbeddedVecClassifier:
-    """
-    Deprecated. Use `~VarNNSumEmbeddedVecClassifier.from_pretrained`.
-    """
-    return VarNNSumEmbeddedVecClassifier.from_pretrained(
-        wvmodel, name, compact=compact, vecsize=vecsize
-    )

@@ -1,8 +1,6 @@
 
 from typing import Optional, Literal, Self
 
-from deprecation import deprecated
-
 from ....generators import LatentTopicModeler, GensimTopicModeler, AutoencodingTopicModeler
 from ...base import AbstractScorer
 
@@ -143,21 +141,6 @@ def train_gensimtopicvec_cosineClassifier(
     return TopicVecCosineDistanceClassifier(topicmodeler)
 
 
-@deprecated(deprecated_in="4.0.1", removed_in="5.0.0")
-def load_gensimtopicvec_cosineClassifier(
-        name: str,
-        preprocessor: Optional[callable] = None,
-        tokenizer: Optional[callable] = None,
-        compact: bool=True
-) -> TopicVecCosineDistanceClassifier:
-    """
-    Deprecated. Use `~TopicVecCosineDistanceClassifier.from_pretrained_gensimtopic`.
-    """
-    return TopicVecCosineDistanceClassifier.from_pretrained_gensimtopic(
-        name, preprocessor=preprocessor, tokenizer=tokenizer, compact=compact
-    )
-
-
 def train_autoencoder_cosineClassifier(
         classdict: dict[str, list[str]],
         nb_topics: int,
@@ -187,17 +170,3 @@ def train_autoencoder_cosineClassifier(
 
     # cosine distance classifier
     return TopicVecCosineDistanceClassifier(autoencoder)
-
-
-def load_autoencoder_cosineClassifier(
-        name: str,
-        preprocessor: Optional[callable] = None,
-        tokenizer: Optional[callable] = None,
-        compact: bool = True
-) -> TopicVecCosineDistanceClassifier:
-    """
-    Deprecated. Use `~TopicVecCosineDistanceClassifier.from_pretrained_autoencoder`
-    """
-    return TopicVecCosineDistanceClassifier.from_pretrained_autoencoder(
-        name, preprocessor=preprocessor, tokenizer=tokenizer, compact=compact
-    )

@@ -5,9 +5,6 @@ from typing import Optional, Annotated, Generator, Literal
 
 import numpy as np
 import numpy.typing as npt
-from tensorflow.keras.layers import Dense, Reshape
-from tensorflow.keras.models import Sequential
-from tensorflow.keras.regularizers import l2
 
 from ..utils.classification_exceptions import ModelNotTrainedException
 from ..utils import kerasmodel_io as kerasio
@@ -220,13 +217,14 @@ class LogisticStackedGeneralization(StackedGeneralization, CompactIOMachine):
         self.register_classifiers()
         self.register_classlabels(sorted(classdict.keys()))    # sorted the keys
 
-        kmodel = Sequential()
-        kmodel.add(Reshape((len(self.classifier2idx) * len(self.labels2idx),),
-                           input_shape=(len(self.classifier2idx), len(self.labels2idx))))
-        kmodel.add(Dense(units=len(classdict),
-                         activation='sigmoid',
-                         kernel_regularizer=l2(l2reg),
-                         bias_regularizer=l2(bias_l2reg))
+        keras = kerasio.require_keras()
+        kmodel = keras.models.Sequential()
+        kmodel.add(keras.Input(shape=(len(self.classifier2idx), len(self.labels2idx))))
+        kmodel.add(keras.layers.Reshape((len(self.classifier2idx) * len(self.labels2idx),)))
+        kmodel.add(keras.layers.Dense(units=len(classdict),
+                                      activation='sigmoid',
+                                      kernel_regularizer=keras.regularizers.l2(l2reg),
+                                      bias_regularizer=keras.regularizers.l2(bias_l2reg))
                    )
         kmodel.compile(loss='categorical_crossentropy', optimizer=optimizer)
 

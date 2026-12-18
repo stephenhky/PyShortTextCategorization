@@ -27,7 +27,7 @@ def _assert_valid_score_dict(score_vals, expected_labels):
     assert float(np.sum(values)) == pytest.approx(1.0, abs=1e-5)
 
 
-def test_cnn_word_embed_sumvec(w2v_model, trainclass_dict):
+def test_cnn_word_embed_sumvec(w2v_model, trainclass_dict, require_keras_backend):
     keras_model = shorttext.classifiers.frameworks.CNNWordEmbed(
         wvmodel=w2v_model,
         nb_labels=len(trainclass_dict.keys()),
@@ -39,7 +39,7 @@ def test_cnn_word_embed_sumvec(w2v_model, trainclass_dict):
     _assert_valid_score_dict(score_vals, trainclass_dict.keys())
 
 
-def test_double_cnn_word_embed_sumvec(w2v_model, trainclass_dict):
+def test_double_cnn_word_embed_sumvec(w2v_model, trainclass_dict, require_keras_backend):
     keras_model = shorttext.classifiers.frameworks.DoubleCNNWordEmbed(
         wvmodel=w2v_model,
         nb_labels=len(trainclass_dict.keys()),
@@ -51,7 +51,7 @@ def test_double_cnn_word_embed_sumvec(w2v_model, trainclass_dict):
     _assert_valid_score_dict(score_vals, trainclass_dict.keys())
 
 
-def test_clstm_word_embed_sumvec(w2v_model, trainclass_dict):
+def test_clstm_word_embed_sumvec(w2v_model, trainclass_dict, require_keras_backend):
     keras_model = shorttext.classifiers.frameworks.CLSTMWordEmbed(
         wvmodel=w2v_model,
         nb_labels=len(trainclass_dict.keys()),

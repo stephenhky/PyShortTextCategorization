@@ -1,28 +1,38 @@
 import os
 import random
-import tempfile
-from pathlib import Path
-import urllib.request
 
 import numpy as np
 import pytest
 
 # Keep hash-based nondeterminism stable where possible
 os.environ.setdefault("PYTHONHASHSEED", "0")
+# Allow PyTorch MPS fallback on Apple Silicon when running with KERAS_BACKEND=torch
+os.environ.setdefault("PYTORCH_ENABLE_MPS_FALLBACK", "1")
+
+from shorttext.utils.kerasmodel_io import configure_keras_backend
+
+configure_keras_backend()
+
+
+@pytest.fixture
+def require_keras_backend():
+    """Ensure an installed Keras backend is active, or skip if none is installed."""
+    backend = configure_keras_backend()
+    if backend is None:
+        pytest.skip("No Keras backend (torch, jax, or tensorflow) is installed.")
+    return backend
 
 
 @pytest.fixture(autouse=True)
 def _seed_everything():
     random.seed(0)
     np.random.seed(0)
-    try:
-        import tensorflow as tf
+    if configure_keras_backend() is not None:
         try:
-            tf.keras.utils.set_random_seed(0)
+            import keras
+            keras.utils.set_random_seed(0)
         except Exception:
-            tf.random.set_seed(0)
-    except Exception:
-        pass
+            pass
     yield
 
 

@@ -1,6 +1,7 @@
 News
 ====
 
+* 12/18/2026: `shorttext` 5.0.0 released.
 * 11/13/2026: `shorttext` 4.1.1 released.
 * 09/30/2026: `shorttext` 4.1.0 released.
 * 07/02/2026: `shorttext` 4.0.4 released.
@@ -95,6 +96,12 @@ News
 
 What's New
 ----------
+
+Release 5.0.0 (December 18, 2026)
+---------------------------------
+
+* Convert dependence on TensorFlow to Keras;
+* Removed deprecated functions.
 
 Release 4.1.1 (November 13, 2026)
 ---------------------------------
