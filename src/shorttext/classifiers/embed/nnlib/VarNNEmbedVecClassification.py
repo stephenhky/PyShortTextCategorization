@@ -8,7 +8,6 @@ import numpy.typing as npt
 from gensim.models.keyedvectors import KeyedVectors
 from keras.models import Model
 import orjson
-from deprecation import deprecated
 
 from ....utils import kerasmodel_io as kerasio
 from ....utils.classification_exceptions import ModelNotTrainedException
@@ -254,17 +253,3 @@ class VarNNEmbeddedVecClassifier(AbstractScorer, CompactIOMachine):
         else:
             classifier.loadmodel(name)
         return classifier
-
-
-def load_varnnlibvec_classifier(
-        wvmodel: KeyedVectors,
-        name: str,
-        compact: bool = True,
-        vecsize: Optional[int] = None
-) -> VarNNEmbeddedVecClassifier:
-    """
-    Deprecated. Use `~VarNNEmbeddedVecClassifier.from_pretrained`.
-    """
-    return VarNNEmbeddedVecClassifier.from_pretrained(
-        wvmodel,name, compact=compact, vecsize=vecsize
-    )

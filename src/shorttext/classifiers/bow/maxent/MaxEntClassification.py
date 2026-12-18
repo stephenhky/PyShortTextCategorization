@@ -6,7 +6,6 @@ import orjson
 from keras import Input, Model, Sequential
 from keras.layers import Dense
 from keras.regularizers import l2
-from deprecation import deprecated
 
 from ....utils import kerasmodel_io as kerasio
 from ....utils import tokenize
@@ -216,11 +215,3 @@ class MaxEntClassifier(AbstractScorer, CompactIOMachine):
         else:
             classifier.loadmodel(name)
         return classifier
-
-
-@deprecated(deprecated_in="4.0.1", removed_in="5.0.0")
-def load_maxent_classifier(name: str, compact: bool=True) -> MaxEntClassifier:
-    """
-    Deprecated. Use `MaxEntClassifier.from_pretrained`.
-    """
-    return MaxEntClassifier.from_pretrained(name, compact=compact)

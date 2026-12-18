@@ -11,7 +11,6 @@ from keras import Input
 from keras import Model
 from keras.layers import Dense
 import orjson
-from deprecation import deprecated
 
 from .LatentTopicModeling import LatentTopicModeler
 from ...utils import kerasmodel_io as kerasio, textpreprocessing as textpreprocess
@@ -325,23 +324,3 @@ class AutoencodingTopicModeler(LatentTopicModeler, CompactIOMachine):
             autoencoder.loadmodel(name)
         return autoencoder
 
-
-@deprecated(deprecated_in="4.0.1", removed_in="5.0.0")
-def load_autoencoder_topicmodel(
-        name: str,
-        preprocessor: Optional[callable] = None,
-        tokenizer: Optional[callable] = None,
-        compact: bool=True
-) -> AutoencodingTopicModeler:
-    """
-    Deprecated. Use `~AutoEncodingTopicModeling.from_pretrained`.
-    """
-    if preprocessor is None:
-        preprocessor = textpreprocess.standard_text_preprocessor_1()
-
-    autoencoder = AutoencodingTopicModeler(preprocessor=preprocessor, tokenizer=tokenizer)
-    if compact:
-        autoencoder.load_compact_model(name)
-    else:
-        autoencoder.loadmodel(name)
-    return autoencoder

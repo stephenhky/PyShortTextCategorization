@@ -5,7 +5,6 @@ import numpy as np
 import numpy.typing as npt
 import joblib
 import sklearn
-from deprecation import deprecated
 
 from ....utils import textpreprocessing as textpreprocess
 from ....generators import LDAModeler, LSIModeler, RPModeler, AutoencodingTopicModeler
@@ -340,20 +339,6 @@ def train_gensim_topicvec_sklearnclassifier(
     return classifier
 
 
-@deprecated(deprecated_in="4.0.1", removed_in="5.0.0")
-def load_gensim_topicvec_sklearnclassifier(
-        name: str,
-        preprocessor: Optional[callable] = None,
-        compact: bool = True
-) -> TopicVectorSkLearnClassifier:
-    """
-    Deprecated. Use `~TopicVectorSkLearnClassifier.from_pretrained_gensimtopic_sklearnclassifier`.
-    """
-    return TopicVectorSkLearnClassifier.from_pretrained_gensimtopic_sklearnclassifier(
-        name, preprocessor=preprocessor, compact=compact
-    )
-
-
 def train_autoencoder_topic_sklearnclassifier(
         classdict: dict[str, list[str]],
         nb_topics: int,
@@ -404,17 +389,3 @@ def train_autoencoder_topic_sklearnclassifier(
     classifier.train(classdict, **sklearn_paramdict)
 
     return classifier
-
-
-@deprecated(deprecated_in="4.0.1", removed_in="5.0.0")
-def load_autoencoder_topic_sklearnclassifier(
-        name: str,
-        preprocessor: Optional[callable] = None,
-        compact: bool = True
-) -> TopicVectorSkLearnClassifier:
-    """
-    Deprecated. Use `~TopicVectorSkLearnClassifier.from_pretrained_autoencoder_sklearnclassifier`.
-    """
-    return TopicVectorSkLearnClassifier.from_pretrained_autoencoder_sklearnclassifier(
-        name, preprocessor=preprocessor, compact=compact
-    )

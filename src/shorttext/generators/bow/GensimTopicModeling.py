@@ -7,7 +7,6 @@ from gensim.corpora import Dictionary
 from gensim.models import TfidfModel, LdaModel, LsiModel, RpModel
 from gensim.similarities import MatrixSimilarity
 import orjson
-from deprecation import deprecated
 
 from ...utils.classification_exceptions import ModelNotTrainedException
 from ...utils.compactmodel_io import CompactIOMachine, get_model_classifier_name
@@ -400,18 +399,3 @@ class RPModeler(GensimTopicModeler, CompactIOMachine):
 
     def get_info(self) -> dict[str, Any]:
         return CompactIOMachine.get_info(self)
-
-
-@deprecated(deprecated_in="4.0.1", removed_in="5.0.0")
-def load_gensimtopicmodel(
-        name: str,
-        preprocessor: Optional[callable] = None,
-        tokenizer: Optional[callable] = None,
-        compact: bool = True
-) -> GensimTopicModeler:
-    """
-    Deprecated. Use `~GensimTopicModeler.from_pretrained`.
-    """
-    return GensimTopicModeler.from_pretrained(
-        name, preprocessor=preprocessor, tokenizer=tokenizer, compact=compact
-    )

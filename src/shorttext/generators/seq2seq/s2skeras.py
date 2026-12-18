@@ -7,7 +7,6 @@ import numpy.typing as npt
 import orjson
 from keras.models import Model
 from keras.layers import Input, LSTM, Dense
-from deprecation import deprecated
 
 from ...utils import kerasmodel_io as kerasio
 from ...utils.compactmodel_io import CompactIOMachine
@@ -195,25 +194,3 @@ class Seq2SeqWithKeras(CompactIOMachine):
         else:
             generator.loadmodel(path)
         return generator
-
-
-@deprecated(deprecated_in="4.0.1", removed_in="5.0.0")
-def load_seq2seq_model(path: str | PathLike, compact: bool=True) -> Seq2SeqWithKeras:
-    """Load a trained Seq2SeqWithKeras model from file.
-
-    Args:
-        path: Path of the model file.
-        compact: Whether to load a compact model. Default: True.
-
-    Returns:
-        Seq2SeqWithKeras instance for sequence-to-sequence inference.
-    """
-    return Seq2SeqWithKeras.from_pretrained(path, compact=compact)
-
-
-@deprecated(deprecated_in="4.0.0", removed_in="4.1.0")
-def loadSeq2SeqWithKeras(path: str | PathLike, compact: bool=True) -> Seq2SeqWithKeras:
-    """
-    Deprecated. Call load_seq2seq_model instead.
-    """
-    return Seq2SeqWithKeras.from_pretrained(path, compact=compact)

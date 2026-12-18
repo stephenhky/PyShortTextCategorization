@@ -6,7 +6,6 @@ import numpy as np
 import numpy.typing as npt
 import gensim
 import orjson
-from deprecation import deprecated
 
 from .s2skeras import Seq2SeqWithKeras, kerasseq2seq_suffices
 from ..charbase.char2vec import SentenceToCharVecEncoder
@@ -213,14 +212,3 @@ class CharBasedSeq2SeqGenerator(CompactIOMachine):
         else:
             seq2seqer.loadmodel(path)
         return seq2seqer
-
-
-@deprecated(deprecated_in="4.0.1", removed_in="5.0.0")
-def loadCharBasedSeq2SeqGenerator(
-        path: str | PathLike,
-        compact: bool = True
-) -> CharBasedSeq2SeqGenerator:
-    """
-    Deprecated. Use `~CharBasedSeq2SeqGenerator.from_pretrained`.
-    """
-    return CharBasedSeq2SeqGenerator.from_pretrained(path, compact=compact)
