@@ -3,9 +3,9 @@ from typing import Literal, Optional, Self
 
 import sparse
 import orjson
-from tensorflow.keras import Model, Sequential
-from tensorflow.keras.layers import Dense
-from tensorflow.keras.regularizers import l2
+from keras import Input, Model, Sequential
+from keras.layers import Dense
+from keras.regularizers import l2
 from deprecation import deprecated
 
 from ....utils import kerasmodel_io as kerasio
@@ -36,9 +36,9 @@ def logistic_framework(
         Keras Sequential model for maximum entropy classification.
     """
     kmodel = Sequential()
+    kmodel.add(Input(shape=(nb_features,)))
     kmodel.add(Dense(units=nb_outputs,
                      activation='softmax',
-                     input_shape=(nb_features,),
                      kernel_regularizer=l2(l2reg),
                      bias_regularizer=l2(bias_l2reg))
                )

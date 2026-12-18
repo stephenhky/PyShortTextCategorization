@@ -1,9 +1,10 @@
 
 from typing import Optional, Literal
 
-from tensorflow.keras.layers import Dense, Activation
-from tensorflow.keras.models import Sequential, Model
-from tensorflow.keras.regularizers import l2
+from keras import Input
+from keras.layers import Dense, Activation
+from keras.models import Sequential, Model
+from keras.regularizers import l2
 
 from ....utils.classification_exceptions import UnequalArrayLengthsException
 
@@ -44,11 +45,11 @@ def DenseWordEmbed(
     nb_layers = len(dense_nb_nodes)
 
     model = Sequential()
+    model.add(Input(shape=(vecsize,)))
     if nb_layers==0:
-        model.add(Dense(nb_labels, input_shape=(vecsize,), kernel_regularizer=l2(reg_coef)))
+        model.add(Dense(nb_labels, kernel_regularizer=l2(reg_coef)))
     else:
         model.add(Dense(dense_nb_nodes[0],
-                        input_shape=(vecsize,),
                         activation=dense_actfcn[0],
                         kernel_regularizer=l2(reg_coef))
                   )

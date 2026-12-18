@@ -2,9 +2,10 @@
 from typing import Optional, Literal
 
 from gensim.models.keyedvectors import KeyedVectors
-from tensorflow.keras.layers import Conv1D, MaxPooling1D, Flatten, Dense, Dropout, LSTM, Activation
-from tensorflow.keras.models import Sequential, Model
-from tensorflow.keras.regularizers import l2
+from keras import Input
+from keras.layers import Conv1D, MaxPooling1D, Flatten, Dense, Dropout, LSTM, Activation
+from keras.models import Sequential, Model
+from keras.regularizers import l2
 
 
 # Codes were changed because of Keras.
@@ -54,11 +55,11 @@ def CNNWordEmbed(
         vecsize = wvmodel.vector_size
 
     model = Sequential()
+    model.add(Input(shape=(maxlen, vecsize)))
     model.add(Conv1D(filters=nb_filters,
                      kernel_size=n_gram,
                      padding='valid',
-                     activation='relu',
-                     input_shape=(maxlen, vecsize)))
+                     activation='relu'))
     if cnn_dropout > 0.0:
         model.add(Dropout(cnn_dropout))
     model.add(MaxPooling1D(pool_size=maxlen - n_gram + 1))
@@ -111,11 +112,11 @@ def DoubleCNNWordEmbed(
         vecsize = wvmodel.vector_size
 
     model = Sequential()
+    model.add(Input(shape=(maxlen, vecsize)))
     model.add(Conv1D(filters=nb_filters_1,
                      kernel_size=n_gram,
                      padding='valid',
-                     activation='relu',
-                     input_shape=(maxlen, vecsize)))
+                     activation='relu'))
     if cnn_dropout_1 > 0.0:
         model.add(Dropout(cnn_dropout_1))
     model.add(Conv1D(filters=nb_filters_2,
@@ -177,11 +178,11 @@ def CLSTMWordEmbed(
         vecsize = wvmodel.vector_size
 
     model = Sequential()
+    model.add(Input(shape=(maxlen, vecsize)))
     model.add(Conv1D(filters=nb_filters,
                      kernel_size=n_gram,
                      padding='valid',
-                     activation='relu',
-                     input_shape=(maxlen, vecsize)))
+                     activation='relu'))
     if cnn_dropout > 0.0:
         model.add(Dropout(cnn_dropout))
     model.add(MaxPooling1D(pool_size=maxlen - n_gram + 1))

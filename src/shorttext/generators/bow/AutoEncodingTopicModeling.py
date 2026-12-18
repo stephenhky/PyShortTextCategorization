@@ -7,9 +7,9 @@ from collections import Counter
 import numpy as np
 import numpy.typing as npt
 import sparse
-from tensorflow.keras import Input
-from tensorflow.keras import Model
-from tensorflow.keras.layers import Dense
+from keras import Input
+from keras import Model
+from keras.layers import Dense
 import orjson
 from deprecation import deprecated
 

@@ -55,6 +55,36 @@ or, if you want the most recent development version on Github, type
 
 See [installation guide](https://shorttext.readthedocs.io/en/latest/install.html) for more details.
 
+### Keras Backend
+
+`shorttext` uses [Keras 3](https://keras.io/) (`keras>=3.0.0`), which supports multiple backends (`torch`, `jax`, and `tensorflow`) and does not install a backend automatically. After installing `shorttext`, install your preferred backend (for example, PyTorch or JAX):
+
+```
+>>> pip install torch
+```
+
+or
+
+```
+>>> pip install jax jaxlib
+```
+
+Then configure Keras to use your chosen backend via the `KERAS_BACKEND` environment variable:
+
+```
+>>> export KERAS_BACKEND="torch"
+```
+
+or by editing `~/.keras/keras.json`:
+
+```json
+{
+    "backend": "torch"
+}
+```
+
+See the [Keras getting started guide](https://keras.io/getting_started/#configuring-your-backend) for details.
+
 
 ## Issues
 

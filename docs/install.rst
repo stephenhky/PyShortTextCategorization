@@ -25,7 +25,35 @@ On the other hand, to get the development version on Github, you can install fro
 Backend for Keras
 -----------------
 
-We use TensorFlow for `keras`.
+`shorttext` depends on `keras`_ (``>=3.0.0``), which supports multiple backends (PyTorch_, JAX_, and Tensorflow_) and does not install a backend automatically so that you can choose the one that best fits your environment.
+
+Install at least one supported backend, for example:
+
+::
+
+    pip install torch
+
+or
+
+::
+
+    pip install jax jaxlib
+
+Then configure Keras to use your chosen backend either by setting the ``KERAS_BACKEND`` environment variable before importing `shorttext` / `keras`:
+
+::
+
+    export KERAS_BACKEND="torch"
+
+or by setting ``"backend"`` in ``~/.keras/keras.json``:
+
+::
+
+    {
+        "backend": "torch"
+    }
+
+Refer to `Configuring your Keras backend <https://keras.io/getting_started/#configuring-your-backend>`_ for more details.
 
 Possible Solutions for Installation Failures
 --------------------------------------------
@@ -59,6 +87,8 @@ Home: :doc:`index`
 .. _SciPy: https://www.scipy.org/
 .. _Scikit-Learn: http://scikit-learn.org/stable/
 .. _Tensorflow: https://www.tensorflow.org/
+.. _PyTorch: https://pytorch.org/
+.. _JAX: https://jax.readthedocs.io/
 .. _Theano: http://deeplearning.net/software/theano/
 .. _CNTK: https://github.com/Microsoft/CNTK/wiki
 .. _keras: https://keras.io/

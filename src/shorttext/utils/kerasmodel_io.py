@@ -1,8 +1,8 @@
-import tensorflow
-from tensorflow.keras.models import model_from_json
+import keras
+from keras.models import model_from_json
 
 
-def save_model(nameprefix: str, model: tensorflow.keras.models.Model) -> None:
+def save_model(nameprefix: str, model: keras.models.Model) -> None:
     """Save a Keras model to files.
 
     Args:
@@ -14,7 +14,7 @@ def save_model(nameprefix: str, model: tensorflow.keras.models.Model) -> None:
     model.save_weights(nameprefix+'.weights.h5')
 
 
-def load_model(nameprefix: str) -> tensorflow.keras.models.Model:
+def load_model(nameprefix: str) -> keras.models.Model:
     """Load a Keras model from files.
 
     Args:

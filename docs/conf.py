@@ -111,7 +111,7 @@ todo_include_todos = False
 
 # Mock imports for heavy dependencies
 autodoc_mock_imports = [
-    'tensorflow', 'keras', 'gensim', 'numba', 'joblib'
+    'keras', 'gensim', 'numba', 'joblib'
 ]
 
 autodoc_default_options = {

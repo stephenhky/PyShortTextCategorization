@@ -6,7 +6,7 @@ from typing import Any, Optional, Annotated, Self
 import numpy as np
 import numpy.typing as npt
 from gensim.models.keyedvectors import KeyedVectors
-from tensorflow.keras.models import Model
+from keras.models import Model
 import orjson
 from deprecation import deprecated
 

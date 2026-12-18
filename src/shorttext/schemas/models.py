@@ -1,7 +1,7 @@
 
 from dataclasses import dataclass
 
-from tensorflow.keras import Model
+from keras import Model
 
 
 @dataclass

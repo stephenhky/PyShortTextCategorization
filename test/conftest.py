@@ -1,8 +1,5 @@
 import os
 import random
-import tempfile
-from pathlib import Path
-import urllib.request
 
 import numpy as np
 import pytest
@@ -16,11 +13,8 @@ def _seed_everything():
     random.seed(0)
     np.random.seed(0)
     try:
-        import tensorflow as tf
-        try:
-            tf.keras.utils.set_random_seed(0)
-        except Exception:
-            tf.random.set_seed(0)
+        import keras
+        keras.utils.set_random_seed(0)
     except Exception:
         pass
     yield
