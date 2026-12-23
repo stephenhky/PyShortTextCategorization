@@ -110,6 +110,7 @@ You can talk to me in advance through e-mails or the [Issues](https://github.com
 
 ## News
 
+* 12/22/2026: `shorttext` 5.0.1 released.
 * 12/18/2026: `shorttext` 5.0.0 released.
 * 11/13/2026: `shorttext` 4.1.1 released.
 * 09/30/2026: `shorttext` 4.1.0 released.
