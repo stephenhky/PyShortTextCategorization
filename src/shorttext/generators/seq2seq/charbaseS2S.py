@@ -1,11 +1,11 @@
 
+import json
 from typing import Literal, Self
 from os import PathLike
 
 import numpy as np
 import numpy.typing as npt
 import gensim
-import orjson
 
 from .s2skeras import Seq2SeqWithKeras, kerasseq2seq_suffices
 from ..charbase.char2vec import SentenceToCharVecEncoder
@@ -169,11 +169,8 @@ class CharBasedSeq2SeqGenerator(CompactIOMachine):
         """
         self.s2sgenerator.savemodel(prefix, final=final)
         self.dictionary.save(prefix+'_dictionary.dict')
-        open(prefix + '_charbases2s.json', 'wb').write(
-            orjson.dumps({
-                'maxlen': self.maxlen, 'latent_dim': self.latent_dim
-            })
-        )
+        with open(prefix + '_charbases2s.json', 'w', encoding='utf-8') as f:
+            json.dump({'maxlen': self.maxlen, 'latent_dim': self.latent_dim}, f)
 
     def loadmodel(self, prefix: str) -> None:
         """Load a trained model from files.
@@ -187,7 +184,8 @@ class CharBasedSeq2SeqGenerator(CompactIOMachine):
         self.s2sgenerator = Seq2SeqWithKeras.from_pretrained(prefix, compact=False)
         self.sent2charvec_encoder = SentenceToCharVecEncoder(self.dictionary)
         self.nbelem = len(self.dictionary)
-        hyperparameters = orjson.loads(open(prefix+'_charbases2s.json', 'rb').read())
+        with open(prefix+'_charbases2s.json', 'r', encoding='utf-8') as f:
+            hyperparameters = json.load(f)
         self.latent_dim, self.maxlen = hyperparameters['latent_dim'], hyperparameters['maxlen']
         self.compiled = True
 

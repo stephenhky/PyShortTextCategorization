@@ -1,10 +1,10 @@
 
+import json
 from typing import Literal, Self
 from os import PathLike
 
 import numpy as np
 import numpy.typing as npt
-import orjson
 
 from ...utils import kerasmodel_io as kerasio
 from ...utils.compactmodel_io import CompactIOMachine
@@ -152,9 +152,8 @@ class Seq2SeqWithKeras(CompactIOMachine):
             raise ModelNotTrainedException()
 
         # save hyperparameters
-        open(prefix + '_s2s_hyperparam.json', 'wb').write(
-            orjson.dumps({'vecsize': self.vecsize, 'latent_dim': self.latent_dim})
-        )
+        with open(prefix + '_s2s_hyperparam.json', 'w', encoding='utf-8') as f:
+            json.dump({'vecsize': self.vecsize, 'latent_dim': self.latent_dim}, f)
 
         # save whole model, encoder, and decoder (architecture .json + weights .weights.h5)
         kerasio.save_model(prefix, self.model)
@@ -169,7 +168,8 @@ class Seq2SeqWithKeras(CompactIOMachine):
         Args:
             prefix: Prefix of the file path.
         """
-        hyperparameters = orjson.loads(open(prefix+'_s2s_hyperparam.json', 'rb').read())
+        with open(prefix+'_s2s_hyperparam.json', 'r', encoding='utf-8') as f:
+            hyperparameters = json.load(f)
         self.vecsize, self.latent_dim = hyperparameters['vecsize'], hyperparameters['latent_dim']
         self.model = kerasio.load_model(prefix)
         self.encoder_model = kerasio.load_model(prefix + '_encoder')
