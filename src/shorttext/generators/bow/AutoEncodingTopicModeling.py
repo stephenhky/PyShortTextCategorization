@@ -7,7 +7,6 @@ from collections import Counter
 import numpy as np
 import numpy.typing as npt
 import sparse
-import orjson
 
 from .LatentTopicModeling import LatentTopicModeler
 from ...utils import kerasmodel_io as kerasio, textpreprocessing as textpreprocess
@@ -261,7 +260,8 @@ class AutoencodingTopicModeler(LatentTopicModeler, CompactIOMachine):
         parameters['nb_topics'] = self.nb_topics
         parameters['classlabels'] = self.classlabels
         parameters['tokens2indices'] = self.token2indices
-        open(nameprefix + '.json', 'wb').write(orjson.dumps(parameters))
+        with open(nameprefix + '.json', 'w', encoding='utf-8') as f:
+            json.dump(parameters, f)
         kerasio.save_model(nameprefix+'_encoder', self.encoder)
         if save_complete_autoencoder:
             kerasio.save_model(nameprefix+'_decoder', self.decoder)

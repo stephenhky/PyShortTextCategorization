@@ -1,10 +1,10 @@
 
 from __future__ import annotations
 
+import json
 from typing import Literal, Optional, Self, TYPE_CHECKING
 
 import sparse
-import orjson
 
 if TYPE_CHECKING:
     from keras import Model
@@ -158,9 +158,12 @@ class MaxEntClassifier(AbstractScorer, CompactIOMachine):
             raise e.ModelNotTrainedException()
 
         kerasio.save_model(nameprefix, self.model)
-        open(nameprefix+'_tokens2idx.json', 'wb').write(orjson.dumps(self.token2idx))
-        open(nameprefix+'_classlabels.txt', 'w').write('\n'.join(self.classlabels))
-        open(nameprefix+'_labels2idx.json', 'wb').write(orjson.dumps(self.labels2idx))
+        with open(nameprefix+'_tokens2idx.json', 'w', encoding='utf-8') as f:
+            json.dump(self.token2idx, f)
+        with open(nameprefix+'_classlabels.txt', 'w', encoding='utf-8') as f:
+            f.write('\n'.join(self.classlabels))
+        with open(nameprefix+'_labels2idx.json', 'w', encoding='utf-8') as f:
+            json.dump(self.labels2idx, f)
 
     def loadmodel(self, nameprefix: str) -> None:
         """Load a trained model from files.
@@ -169,12 +172,12 @@ class MaxEntClassifier(AbstractScorer, CompactIOMachine):
             nameprefix: Prefix for input files.
         """
         self.model = kerasio.load_model(nameprefix)
-        self.token2idx = orjson.loads(open(nameprefix+"_tokens2idx.json", "rb").read())
-        self.classlabels = [
-            s.strip()
-            for s in open(nameprefix+'_classlabels.txt', 'r').readlines()
-        ]
-        self.labels2idx = orjson.loads(open(nameprefix+"_labels2idx.json", "rb").read())
+        with open(nameprefix+"_tokens2idx.json", "r", encoding="utf-8") as f:
+            self.token2idx = json.load(f)
+        with open(nameprefix+'_classlabels.txt', 'r', encoding='utf-8') as f:
+            self.classlabels = [s.strip() for s in f.readlines()]
+        with open(nameprefix+"_labels2idx.json", "r", encoding="utf-8") as f:
+            self.labels2idx = json.load(f)
         self.trained = True
 
     def score(self, shorttext: str) -> dict[str, float]:

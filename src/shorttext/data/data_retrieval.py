@@ -11,8 +11,8 @@ from pathlib import Path
 from typing import Generator
 from urllib.request import urlretrieve
 
+import msgspec
 import numpy as np
-import orjson
 import pandas as pd
 
 
@@ -57,7 +57,8 @@ def retrieve_jsondata_as_dict(filepath: str | PathLike) -> dict:
     Returns:
         A dictionary with class labels as keys and lists of short texts as values.
     """
-    return orjson.loads(open(filepath, 'rb').read())
+    with open(filepath, 'rb') as f:
+        return msgspec.json.decode(f.read())
 
 
 def get_or_download_data(

@@ -1,6 +1,7 @@
 
 from __future__ import annotations
 
+import json
 import os
 import warnings
 from typing import Any, Optional, Annotated, Self, TYPE_CHECKING
@@ -8,7 +9,6 @@ from typing import Any, Optional, Annotated, Self, TYPE_CHECKING
 import numpy as np
 import numpy.typing as npt
 from gensim.models.keyedvectors import KeyedVectors
-import orjson
 
 if TYPE_CHECKING:
     from keras.models import Model
@@ -131,11 +131,11 @@ class VarNNEmbeddedVecClassifier(AbstractScorer, CompactIOMachine):
 
         kerasio.save_model(nameprefix, self.model)
         open(nameprefix+'_classlabels.txt', 'w').write('\n'.join(self.classlabels))
-        open(nameprefix + '_config.json', 'wb').write(
-            orjson.dumps(
-                {'with_gensim': False, 'maxlen': self.maxlen, 'vecsize': self.vecsize}
+        with open(nameprefix + '_config.json', 'w', encoding='utf-8') as f:
+            json.dump(
+                {'with_gensim': False, 'maxlen': self.maxlen, 'vecsize': self.vecsize},
+                f
             )
-        )
 
     def loadmodel(self, nameprefix: str) -> None:
         """Load a trained model from files.
@@ -147,7 +147,8 @@ class VarNNEmbeddedVecClassifier(AbstractScorer, CompactIOMachine):
         self.classlabels = [line.strip() for line in open(nameprefix+'_classlabels.txt', 'r')]
 
         if os.path.exists(nameprefix+'_config.json'):
-            config = orjson.loads(open(nameprefix+'_config.json', 'rb').read())
+            with open(nameprefix+'_config.json', 'r', encoding='utf-8') as f:
+                config = json.load(f)
             if 'maxlen' in config:
                 self.maxlen = config['maxlen']
             else:

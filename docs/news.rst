@@ -1,6 +1,7 @@
 News
 ====
 
+* 12/22/2026: `shorttext` 5.0.1 released.
 * 12/18/2026: `shorttext` 5.0.0 released.
 * 11/13/2026: `shorttext` 4.1.1 released.
 * 09/30/2026: `shorttext` 4.1.0 released.
@@ -96,6 +97,11 @@ News
 
 What's New
 ----------
+
+Release 5.0.1 (December 22, 2026)
+---------------------------------
+
+* Removed `orjson` dependencies due to security vulberabilities; replaed it with `msgspec` and Python built-in's `json`.
 
 Release 5.0.0 (December 18, 2026)
 ---------------------------------

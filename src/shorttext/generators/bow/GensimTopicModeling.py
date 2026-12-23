@@ -1,4 +1,5 @@
 
+import json
 from typing import Optional, Literal, Any, Self
 
 import numpy as np
@@ -6,7 +7,6 @@ import numpy.typing as npt
 from gensim.corpora import Dictionary
 from gensim.models import TfidfModel, LdaModel, LsiModel, RpModel
 from gensim.similarities import MatrixSimilarity
-import orjson
 
 from ...utils.classification_exceptions import ModelNotTrainedException
 from ...utils.compactmodel_io import CompactIOMachine, get_model_classifier_name
@@ -220,7 +220,8 @@ class GensimTopicModeler(LatentTopicModeler):
             nameprefix: Prefix for input files.
         """
         # load the JSON file (parameters)
-        parameters = orjson.loads(open(nameprefix+'.json', 'rb').read())
+        with open(nameprefix+'.json', 'r', encoding='utf-8') as f:
+            parameters = json.load(f)
         self.nb_topics = parameters['nb_topics']
         self.toweigh = parameters['toweigh']
         self.algorithm = parameters['algorithm']
@@ -259,7 +260,8 @@ class GensimTopicModeler(LatentTopicModeler):
         parameters['toweigh'] = self.toweigh
         parameters['algorithm'] = self.algorithm
         parameters['classlabels'] = self.classlabels
-        open(nameprefix+".json", "wb").write(orjson.dumps(parameters))
+        with open(nameprefix+".json", "w", encoding="utf-8") as f:
+            json.dump(parameters, f)
 
         self.dictionary.save(nameprefix+'.gensimdict')
         self.topicmodel.save(nameprefix+'.gensimmodel')
@@ -299,7 +301,8 @@ class GensimTopicModeler(LatentTopicModeler):
         else:
             modeler_dict = {'lda': LDAModeler, 'lsi': LSIModeler, 'rp': RPModeler}
 
-            config_info = orjson.loads(open(name + ".json", "rb").read())
+            with open(name + ".json", "r", encoding="utf-8") as f:
+                config_info = json.load(f)
             algorithm_name = config_info.get("algorithm")
             if algorithm_name is None:
                 raise ValueError("No classifier name!")
